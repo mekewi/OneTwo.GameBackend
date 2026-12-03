@@ -8,15 +8,15 @@ namespace OneTwo.Api.EndPoints
         const string GetPlayerEndPointName = "GetPlayer";
         static List<PlayerDTO> games = new List<PlayerDTO>
         {
-            new PlayerDTO(1, "Mohamed Rashad", "m.rashad@example.com", 25, DateOnly.FromDateTime(DateTime.Now)),
-            new PlayerDTO(2, "Krio", "kiro@example.com", 36, DateOnly.FromDateTime(DateTime.Now))
+            new PlayerDTO(1, "Mohamed Rashad", "m.rashad@example.com", "Beginner", 1000, 25, DateOnly.FromDateTime(DateTime.Now), DateOnly.FromDateTime(DateTime.Now)),
+            new PlayerDTO(2, "Kiro", "kiro@example.com", "Intermediate", 2000, 36, DateOnly.FromDateTime(DateTime.Now), DateOnly.FromDateTime(DateTime.Now))
         };
-        public static void MapEndPoints(this WebApplication app)
+        public static void MapPlayersEndPoints(this WebApplication app)
         {
-            var gameGroup = app.MapGroup("/Games");
-            gameGroup.MapGet("", () => games);
+            var playersGroup = app.MapGroup("/Players");
+            playersGroup.MapGet("", () => games);
 
-            gameGroup.MapGet("/{id}", (int id) =>
+            playersGroup.MapGet("/{id}", (int id) =>
             {
                 var game = games.FirstOrDefault(g => g.id == id);
                 if (game == null)
@@ -27,34 +27,34 @@ namespace OneTwo.Api.EndPoints
             }).WithName(GetPlayerEndPointName);
 
 
-            gameGroup.MapPost("", (PlayerDTO GameToCreate) =>
+            playersGroup.MapPost("", (CreatePlayerDTO playerToCreate) =>
             {
-                PlayerDTO newGame = new PlayerDTO(games.Count + 1, GameToCreate.name, GameToCreate.email, GameToCreate.age, GameToCreate.dateCreated);
+                PlayerDTO newGame = new PlayerDTO(games.Count + 1, playerToCreate.name, playerToCreate.email, playerToCreate.experience,playerToCreate.level, playerToCreate.age, DateOnly.FromDateTime(DateTime.Now), DateOnly.FromDateTime(DateTime.Now));
                 games.Add(newGame);
                 return Results.CreatedAtRoute(GetPlayerEndPointName, new { id = newGame.id }, newGame);
             });
 
 
-            gameGroup.MapPut("/{id}", (int id, PlayerDTO GameToUpdate) =>
+            playersGroup.MapPut("/{id}", (int id, UpdatePlayerDTO playerToUpdate) =>
             {
-                var existingGame = games.FirstOrDefault(g => g.id == id);
-                if (existingGame is null)
+                var existingPlayer = games.FirstOrDefault(g => g.id == id);
+                if (existingPlayer is null)
                 {
                     return Results.NotFound();
                 }
-                var updatedGame = new PlayerDTO(id, GameToUpdate.name, GameToUpdate.email, GameToUpdate.age, GameToUpdate.dateCreated);
-                games.Remove(existingGame);
-                games.Add(updatedGame);
+                var updatedPlayer = new PlayerDTO(id, playerToUpdate.name, playerToUpdate.email, playerToUpdate.experience, playerToUpdate.level, playerToUpdate.age, existingPlayer.createdAt, DateOnly.FromDateTime(DateTime.Now));
+                games.Remove(existingPlayer);
+                games.Add(updatedPlayer);
                 return Results.NoContent();
             });
-            gameGroup.MapDelete("/{id}", (int id) =>
+            playersGroup.MapDelete("/{id}", (int id) =>
             {
-                var existingGame = games.FirstOrDefault(g => g.id == id);
-                if (existingGame is null)
+                var existingPlayer = games.FirstOrDefault(g => g.id == id);
+                if (existingPlayer is null)
                 {
                     return Results.NotFound();
                 }
-                games.Remove(existingGame);
+                games.Remove(existingPlayer);
                 return Results.NoContent();
             });
         }

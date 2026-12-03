@@ -4,7 +4,10 @@
         int id,
         string name,
         string email,
+        string experience,
+        int level,
         int age,
-        DateOnly dateCreated
+        DateOnly createdAt,
+        DateOnly updatedAt
         );
 }
